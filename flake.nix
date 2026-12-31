@@ -19,7 +19,7 @@
         default = pkgs.mkShell {
           packages = [ (pkgs.ruby.withPackages (gems: [ gems.rspec gems.pry ])) ]
             ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.alsa-utils ];
-          JUGO_FT8_LIB = "${self.packages.${pkgs.stdenv.hostPlatform.system}.default}/lib/libjugo.so";
+          JUGO_FT8_LIB = "${self.packages.${pkgs.stdenv.hostPlatform.system}.default}/lib/libjugo${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}";
           JUGO_FT8_TEST_WAVS = "${libjugo.inputs.ft8_lib}/test/wav";
         };
       });

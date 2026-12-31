@@ -24,11 +24,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798698725,
-        "narHash": "sha256-cmBVDwkhHb/Va/k2cc6l/0aJBTd7sSR0uyzUgUldFDI=",
+        "lastModified": 1798698837,
+        "narHash": "sha256-fZ/pj4qVQYLyyecA/LV+x9CfLKlPrvPeTIiK++Tla+Q=",
         "owner": "Atalanta",
         "repo": "libjugo",
-        "rev": "9eb3f8ce28e1aaee65675eade3f521c51c977a82",
+        "rev": "034887768d45292bde0d39eba64c2cabddad4ed2",
         "type": "github"
       },
       "original": {
