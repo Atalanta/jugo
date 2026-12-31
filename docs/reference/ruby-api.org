@@ -1,0 +1,91 @@
+#+title: Ruby API
+
+Jugo 0.2.0 requires Ruby 3.2 or later, Fiddle and the [[https://github.com/Atalanta/libjugo][libjugo]] shared library. We build and test Jugo on x86-64 Linux.
+
+* Loading Jugo
+
+=require 'jugo'= loads the shared library named by the =JUGO_LIB= environment variable. If the variable is unset, the system loader searches for =libjugo.so=. A failure to load the library raises =Fiddle::DLError=.
+
+* Jugo.pack(text)
+
+Returns a =Jugo::Payload= containing the 77 information bits for the message in =text=. FT4 and FT8 use the same payload format.
+
+| Exception         | Condition                               |
+|-------------------+-----------------------------------------|
+| =TypeError=       | The argument is not a =String=.         |
+| =ArgumentError=   | The string contains a null byte.        |
+| =Jugo::PackError= | libjugo cannot pack the message.        |
+
+* Jugo.unpack(payload)
+
+Returns the message text for a =Jugo::Payload= as a Ruby =String= with encoding =ASCII-8BIT=. Raises =Jugo::UnpackError= if libjugo cannot unpack the payload.
+
+#+begin_src ruby
+require 'jugo'
+
+payload = Jugo.pack('CQ 2E0IHM IO90')
+puts Jugo.unpack(payload)
+#+end_src
+
+#+begin_example
+CQ 2E0IHM IO90
+#+end_example
+
+Both =Jugo::PackError= and =Jugo::UnpackError= inherit from =StandardError=.
+
+* Jugo::Payload
+
+** Jugo::Payload.new(bytes:)
+
+Returns an immutable payload. The constructor copies the input string and clears the three least significant bits of the last byte. Equality and hashing depend only on the 77 information bits.
+
+Raises =ArgumentError= unless =bytes= is a string of exactly 10 bytes. A payload of the correct length can still raise =Jugo::UnpackError= when passed to =Jugo.unpack=.
+
+** Payload#bytes
+
+Returns the frozen 10-byte string with encoding =ASCII-8BIT=. The string may contain null bytes.
+
+* WAV files
+
+The encoder and decoder use mono, 16-bit PCM audio at 12,000 samples per second. The default mode is =:ft8=.
+
+| Mode   | Encoder output | Maximum decoder input |
+|--------+----------------+-----------------------|
+| =:ft8= |     14 seconds |            15 seconds |
+| =:ft4= |    6.5 seconds |           7.5 seconds |
+
+Both methods accept a =String= path or an object that implements =to_path=, such as =Pathname=. An invalid path type raises =TypeError=. A null byte in the path raises =ArgumentError=. An unknown mode raises =KeyError= when encoding or decoding begins.
+
+** Jugo::Encoder.new(mode: :ft8)
+
+Returns an encoder for the selected mode.
+
+** Encoder#encode(payload, audio_frequency:, path:)
+
+Writes a =Jugo::Payload= to a WAV file at =path= and returns =nil=. The encoder overwrites an existing file. A failed write can leave a partial file.
+
+=audio_frequency= specifies the lowest audio tone in hertz. The encoder accepts finite values from 0 Hz up to but excluding 6000 Hz. It checks only the lowest tone.
+
+Raises =ArgumentError= for a frequency outside this range or a non-finite value. Raises =IOError= if libjugo cannot open, write or close the file.
+
+** Jugo::Decoder.new(mode: :ft8)
+
+Returns a decoder for the selected mode.
+
+** Decoder#decode(path)
+
+Returns an array of up to 140 =Jugo::Decode= records. The decoder searches for signals between 200 and 3000 Hz. For each distinct payload, it returns the first signal it decodes. If decoding yields no messages, the result is an empty array.
+
+The WAV file must have a 44-byte header with the =data= chunk immediately after the =fmt= chunk. An unreadable file, an unsupported [[https://github.com/Atalanta/libjugo/blob/main/docs/reference/c-api.org#wav-files][WAV format]] or a recording longer than one slot raises =IOError=.
+
+* Jugo::Decode
+
+Each record is an immutable Ruby =Data= value with three fields.
+
+| Reader            | Type            | Value                                                       |
+|-------------------+-----------------+-------------------------------------------------------------|
+| =payload=         | =Jugo::Payload= | The 77 information bits decoded from the signal              |
+| =audio_frequency= | =Float=         | Estimated frequency of the lowest received tone in hertz     |
+| =snr=             | =Float=         | Estimated signal-to-noise ratio in dB for a 2500 Hz bandwidth |
+
+The =snr= value describes the received signal. A signal report in the message text describes what the sending station heard. The [[https://github.com/Atalanta/libjugo/blob/main/docs/reference/snr.org][libjugo SNR reference]] gives the calibration data and measured accuracy of the experimental estimate.
