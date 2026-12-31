@@ -42,7 +42,11 @@ module Jugo
     end
   end
 
-  Decode = Data.define(:message, :audio_frequency, :snr)
+  Decode = Data.define(:message, :audio_frequency, :snr) do
+    def payload
+      Payload.new(message.payload)
+    end
+  end
 
   class Encoder
     def initialize(mode: :ft8)
