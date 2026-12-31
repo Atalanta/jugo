@@ -13,6 +13,15 @@ RSpec.describe Jugo::Encoder do
     end
   end
 
+  it 'writes an FT4 WAV file when the caller selects FT4' do
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'tx.wav')
+      described_class.new(mode: :ft4).encode(message, audio_frequency: 1500, path: path)
+
+      expect(Jugo::Decoder.new(mode: :ft4).decode(path).map(&:message)).to eq([message])
+    end
+  end
+
   it 'passes the chosen transmit audio frequency to libjugo in hertz' do
     library = class_double('Jugo::LibJugo')
     encoder = described_class.new(library: library)
