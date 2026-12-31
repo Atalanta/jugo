@@ -3,6 +3,7 @@ require_relative 'jugo/lib_jugo'
 module Jugo
   class Message < Data.define(:payload)
     class EncodeError < StandardError; end
+    class DecodeError < StandardError; end
 
     def self.encode(text)
       payload = LibJugo.pack(text)
@@ -17,7 +18,7 @@ module Jugo
     end
 
     def text
-      LibJugo.unpack(payload)
+      LibJugo.unpack(payload) || raise(DecodeError, "cannot unpack #{payload.unpack1('H*')}")
     end
   end
 
