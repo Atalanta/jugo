@@ -17,7 +17,7 @@ RSpec.describe Jugo::Decoder do
   it 'returns a message for each decoded FT8 signal' do
     decodes = described_class.new.decode(ENV.fetch('JUGO_FT8_RECORDING'))
 
-    expect(decodes.map { |decode| decode.message.text }).to contain_exactly(
+    expect(decodes.map { |decode| Jugo.unpack(decode.payload) }).to contain_exactly(
       'CQ TA6CQ KN70',
       'OH3NIV ZS6S -03',
       'CQ R7IW LN35',
@@ -29,7 +29,7 @@ RSpec.describe Jugo::Decoder do
     decoder = described_class.new(mode: :ft4)
     decodes = decoder.decode(ENV.fetch('JUGO_FT4_RECORDING'))
 
-    expect(decodes.map { |decode| decode.message.text }).to eq(['G4ABC 2E0IHM -12'])
+    expect(decodes.map { |decode| Jugo.unpack(decode.payload) }).to eq(['G4ABC 2E0IHM -12'])
   end
 
   context 'with the WSJT-X FT4 recording reply_800hz_snr-14.wav' do

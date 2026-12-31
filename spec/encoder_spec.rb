@@ -3,25 +3,25 @@ require 'tmpdir'
 
 RSpec.describe Jugo::Encoder do
   let(:cq) { 'CQ 2E0IHM IO90' }
-  let(:message) { Jugo::Message.pack(cq) }
+  let(:payload) { Jugo.pack(cq) }
 
-  def recorded_messages(input, encoder, decoder)
+  def recorded_payloads(encoder, decoder)
     Dir.mktmpdir do |directory|
       path = File.join(directory, 'tx.wav')
-      encoder.encode(input, audio_frequency: 1500, path: path)
-      decoder.decode(path).map(&:message)
+      encoder.encode(payload, audio_frequency: 1500, path: path)
+      decoder.decode(path).map(&:payload)
     end
   end
 
   it 'rejects an integer as an output path' do
-    expect { described_class.new.encode(message, audio_frequency: 1500, path: 0) }
+    expect { described_class.new.encode(payload, audio_frequency: 1500, path: 0) }
       .to raise_error(TypeError)
   end
 
   it 'identifies an audio frequency above the 6 kHz Nyquist limit' do
     Dir.mktmpdir do |directory|
       path = File.join(directory, 'tx.wav')
-      expect { described_class.new.encode(message, audio_frequency: 7000, path: path) }
+      expect { described_class.new.encode(payload, audio_frequency: 7000, path: path) }
         .to raise_error(ArgumentError, /7000 Hz/)
     end
   end
@@ -29,7 +29,7 @@ RSpec.describe Jugo::Encoder do
   it 'identifies the output path and libjugo error when writing fails' do
     Dir.mktmpdir do |directory|
       path = File.join(directory, 'missing', 'tx.wav')
-      expect { described_class.new.encode(message, audio_frequency: 1500, path: path) }
+      expect { described_class.new.encode(payload, audio_frequency: 1500, path: path) }
         .to raise_error(IOError, /tx\.wav.*JUGO_AUDIO_ERROR/)
     end
   end
@@ -38,20 +38,20 @@ RSpec.describe Jugo::Encoder do
     encoder = described_class.new
     decoder = Jugo::Decoder.new
 
-    expect(recorded_messages(Jugo.pack(cq), encoder, decoder).map(&:text)).to eq([cq])
+    expect(recorded_payloads(encoder, decoder).map { |received| Jugo.unpack(received) }).to eq([cq])
   end
 
   it 'writes an FT8 WAV file by default' do
     decoder = Jugo::Decoder.new(mode: :ft8)
 
-    expect(recorded_messages(message, described_class.new, decoder)).to eq([message])
+    expect(recorded_payloads(described_class.new, decoder)).to eq([payload])
   end
 
   it 'writes an FT4 WAV file when the caller selects FT4' do
     encoder = described_class.new(mode: :ft4)
     decoder = Jugo::Decoder.new(mode: :ft4)
 
-    expect(recorded_messages(message, encoder, decoder)).to eq([message])
+    expect(recorded_payloads(encoder, decoder)).to eq([payload])
   end
 
   it 'places the lowest FT8 tone at the chosen audio frequency' do
@@ -60,7 +60,7 @@ RSpec.describe Jugo::Encoder do
 
     Dir.mktmpdir do |directory|
       path = File.join(directory, 'tx.wav')
-      described_class.new.encode(message, audio_frequency: transmit_audio_frequency_hz, path: path)
+      described_class.new.encode(payload, audio_frequency: transmit_audio_frequency_hz, path: path)
       signal = Jugo::Decoder.new.decode(path).fetch(0)
 
       expect(signal.audio_frequency).to be_within(ft8_frequency_bin_hz).of(transmit_audio_frequency_hz)

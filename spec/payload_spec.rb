@@ -27,8 +27,36 @@ RSpec.describe Jugo::Payload do
     expect(payloads.tally).to eq({ Jugo.pack(cq) => 8 })
   end
 
-  it 'requires exactly ten bytes of storage' do
-    expect { described_class.new(bytes: "\0" * 9) }.to raise_error(ArgumentError, /10-byte/)
+  it 'rejects an integer in place of message text' do
+    expect { Jugo.pack(0) }.to raise_error(TypeError, /String/)
+  end
+
+  it 'rejects a null byte instead of packing only the text before it' do
+    expect { Jugo.pack("#{cq}\0junk") }.to raise_error(ArgumentError, /null byte/)
+  end
+
+  [9, 11].each do |size|
+    it "rejects payloads of #{size} bytes at construction" do
+      expect { described_class.new(bytes: "\0" * size) }.to raise_error(ArgumentError, /10-byte/)
+    end
+  end
+
+  it 'rejects an array of bytes at construction' do
+    expect { described_class.new(bytes: cq_bytes.bytes) }.to raise_error(ArgumentError, /String/)
+  end
+
+  it 'compares payloads by their bytes regardless of the input string encoding' do
+    received = described_class.new(bytes: cq_bytes.force_encoding('UTF-8'))
+
+    expect(received).to eq(Jugo.pack(cq))
+  end
+
+  it 'distinguishes CQs with different locators' do
+    expect(Jugo.pack(cq)).not_to eq(Jugo.pack('CQ 2E0IHM IO91'))
+  end
+
+  it 'prevents callers from changing the packed bytes' do
+    expect { Jugo.pack(cq).bytes.clear }.to raise_error(FrozenError)
   end
 
   it 'owns immutable bytes even when the caller reuses the buffer' do
