@@ -10,6 +10,10 @@ RSpec.describe 'Packing a message' do
 end
 
 RSpec.describe Jugo::Payload do
+  it 'requires exactly ten bytes of storage' do
+    expect { described_class.new(bytes: "\0" * 9) }.to raise_error(ArgumentError, /10-byte/)
+  end
+
   it 'owns immutable bytes even when the caller reuses the buffer' do
     buffer = ['00000020e7009d0f8488'].pack('H*')
     payload = described_class.new(bytes: buffer)
