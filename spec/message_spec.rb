@@ -12,6 +12,10 @@ RSpec.describe Jugo::Message do
     expect { described_class.encode(0) }.to raise_error(TypeError, /String/)
   end
 
+  it 'rejects a null byte instead of packing only the text before it' do
+    expect { described_class.encode("#{cq}\0junk") }.to raise_error(ArgumentError, /null byte/)
+  end
+
   it 'raises an encoding error that identifies the rejected message' do
     text = 'THIS TEXT IS FAR TOO LONG FOR FT8'
 
