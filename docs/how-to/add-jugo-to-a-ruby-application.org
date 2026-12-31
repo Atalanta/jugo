@@ -1,0 +1,58 @@
+#+title: Add Jugo to a Ruby application
+
+Use Ruby 3.2 or later on x86-64 Linux.
+
+* Make libjugo available to your application
+
+If you already have =libjugo.so= on your system's library search path, go straight to adding the gem.
+
+Otherwise, [[https://github.com/Atalanta/libjugo/blob/main/docs/how-to/build-and-install.org][build and install libjugo]] with Nix or Make. In the same shell, use the installation prefix from that guide to set the path to the shared library:
+
+#+begin_src sh
+export JUGO_LIB="$prefix/lib/libjugo.so"
+#+end_src
+
+Set =JUGO_LIB= to the same absolute path wherever you run your application.
+
+* Add Jugo to your application
+
+Choose one of the following methods.
+
+** With Bundler
+
+Add this line to your application's =Gemfile=:
+
+#+begin_src ruby
+gem 'jugo', '~> 0.1.0'
+#+end_src
+
+From your application directory, install the bundle:
+
+#+begin_src sh
+bundle install --prefer-local
+#+end_src
+
+** With RubyGems
+
+Install Jugo for your user account:
+
+#+begin_src sh
+gem install --user-install jugo
+#+end_src
+
+* Check the installation
+
+Save this script as =check_jugo.rb= in your application directory:
+
+#+begin_src ruby
+require 'jugo'
+
+message = Jugo::Message.pack('CQ 2E0IHM IO90')
+puts message.text
+#+end_src
+
+Run =bundle exec ruby check_jugo.rb= if you use Bundler, or =ruby check_jugo.rb= if you installed the gem directly. You should see:
+
+#+begin_example
+CQ 2E0IHM IO90
+#+end_example
