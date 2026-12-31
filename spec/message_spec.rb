@@ -14,3 +14,11 @@ RSpec.describe 'Packing a message' do
       .to raise_error(Jugo::Message::EncodeError, /#{Regexp.escape(text)}/)
   end
 end
+
+RSpec.describe 'Unpacking a message' do
+  it 'recovers the CQ from a known binary payload' do
+    payload = ['00000020e7009d0f8488'].pack('H*')
+
+    expect(Jugo::Message.new(payload: payload).text).to eq('CQ 2E0IHM IO90')
+  end
+end
