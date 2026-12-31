@@ -1,6 +1,6 @@
 Gem::Specification.new do |spec|
   spec.name = 'jugo'
-  spec.version = '0.1.0'
+  spec.version = '0.2.0'
   spec.authors = ['Atalanta Systems Ltd']
   spec.summary = 'FT4 and FT8 for Ruby'
   spec.homepage = 'https://github.com/Atalanta/jugo'
