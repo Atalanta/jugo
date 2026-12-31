@@ -8,6 +8,10 @@ RSpec.describe Jugo::Message do
     expect(described_class.encode(cq).payload).to eq(payload)
   end
 
+  it 'rejects an integer in place of message text' do
+    expect { described_class.encode(0) }.to raise_error(TypeError, /String/)
+  end
+
   it 'raises an encoding error that identifies the rejected message' do
     text = 'THIS TEXT IS FAR TOO LONG FOR FT8'
 
