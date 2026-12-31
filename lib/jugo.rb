@@ -49,8 +49,9 @@ module Jugo
       @mode = mode
     end
 
-    def encode(message, audio_frequency:, path:)
-      LibJugo.encode_wav(message.payload, mode: @mode, audio_frequency: audio_frequency, path: path)
+    def encode(payload, audio_frequency:, path:)
+      bytes = payload.is_a?(Message) ? payload.payload : payload.bytes
+      LibJugo.encode_wav(bytes, mode: @mode, audio_frequency: audio_frequency, path: path)
     end
   end
 
