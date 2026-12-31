@@ -26,7 +26,7 @@ RSpec.describe Jugo::Decoder do
     let(:snr_db) { -8.25 }
 
     before do
-      allow(library).to receive(:decode_wav).with('rx.wav')
+      allow(library).to receive(:decode_wav).with('rx.wav', mode: :ft8)
         .and_return([[cq_payload, audio_frequency_hz, snr_db]])
     end
 

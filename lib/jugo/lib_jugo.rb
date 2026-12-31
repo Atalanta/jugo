@@ -5,7 +5,7 @@ module Jugo
     extend Fiddle::Importer
     PAYLOAD_SIZE = 10
     TEXT_SIZE = 35
-    FT8 = 0
+    MODES = { ft8: 0, ft4: 1 }.freeze
     MAX_DECODES = 140
     Record = struct([
       "unsigned char payload[#{PAYLOAD_SIZE}]",
@@ -37,9 +37,9 @@ module Jugo
       end
     end
 
-    def self.decode_wav(path)
+    def self.decode_wav(path, mode:)
       Fiddle::Pointer.malloc(MAX_DECODES * Record.size, Fiddle::RUBY_FREE) do |records|
-        count = jugo_decode_wav(path, FT8, records, MAX_DECODES)
+        count = jugo_decode_wav(path, MODES.fetch(mode), records, MAX_DECODES)
         raise IOError, "cannot decode #{path.inspect}" if count.negative?
 
         Array.new(count) do |index|
