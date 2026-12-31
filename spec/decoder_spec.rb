@@ -12,6 +12,13 @@ RSpec.describe Jugo::Decoder do
     )
   end
 
+  it 'decodes an FT4 reply when the caller selects FT4' do
+    decoder = described_class.new(mode: :ft4)
+    decodes = decoder.decode(ENV.fetch('JUGO_FT4_RECORDING'))
+
+    expect(decodes.map { |decode| decode.message.text }).to eq(['G4ABC 2E0IHM -12'])
+  end
+
   context 'when libjugo returns a signal' do
     let(:library) { class_double('Jugo::LibJugo') }
     let(:cq_payload) { ['00000020e7009d0f8488'].pack('H*') }
