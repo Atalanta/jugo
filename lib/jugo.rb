@@ -9,7 +9,10 @@ module Jugo
   end
 
   def self.pack(text)
-    Payload.new(Message.pack(text).payload)
+    bytes = LibJugo.pack(text)
+    raise Message::EncodeError, "cannot pack #{text.inspect}" unless bytes
+
+    Payload.new(bytes)
   end
 
   class Message < Data.define(:payload)
@@ -17,10 +20,7 @@ module Jugo
     class DecodeError < StandardError; end
 
     def self.pack(text)
-      payload = LibJugo.pack(text)
-      raise EncodeError, "cannot pack #{text.inspect}" unless payload
-
-      new(payload)
+      new(Jugo.pack(text).bytes)
     end
 
     def initialize(payload:)
