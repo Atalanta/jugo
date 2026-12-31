@@ -10,10 +10,7 @@ module Jugo
 
     def self.pack(text)
       Fiddle::Pointer.malloc(PAYLOAD_SIZE, Fiddle::RUBY_FREE) do |buffer|
-        status = jugo_pack(text, buffer)
-        raise Message::EncodeError, "cannot pack #{text.inspect}" unless status.zero?
-
-        buffer[0, PAYLOAD_SIZE]
+        buffer[0, PAYLOAD_SIZE] if jugo_pack(text, buffer).zero?
       end
     end
   end
@@ -23,7 +20,10 @@ module Jugo
     class EncodeError < StandardError; end
 
     def self.encode(text)
-      new(LibJugo.pack(text))
+      payload = LibJugo.pack(text)
+      raise EncodeError, "cannot pack #{text.inspect}" unless payload
+
+      new(payload)
     end
   end
 end
