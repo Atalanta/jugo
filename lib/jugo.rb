@@ -20,7 +20,8 @@ module Jugo
   end
 
   def self.unpack(payload)
-    Message.new(payload.bytes).text
+    bytes = payload.bytes
+    LibJugo.unpack(bytes) || raise(Message::DecodeError, "cannot unpack #{bytes.unpack1('H*')}")
   end
 
   class Message < Data.define(:payload)
@@ -37,7 +38,7 @@ module Jugo
     end
 
     def text
-      LibJugo.unpack(payload) || raise(DecodeError, "cannot unpack #{payload.unpack1('H*')}")
+      Jugo.unpack(Payload.new(payload))
     end
   end
 
