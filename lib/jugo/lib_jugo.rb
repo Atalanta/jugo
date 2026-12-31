@@ -47,12 +47,7 @@ module Jugo
       validate_payload(payload)
       path = File.path(path)
       status = jugo_encode_wav(payload, MODES.fetch(mode), audio_frequency, path)
-      if status == JUGO_INVALID
-        raise ArgumentError, "invalid audio frequency: #{audio_frequency} Hz (libjugo #{status})"
-      end
-      if status == JUGO_AUDIO_ERROR
-        raise IOError, "cannot encode #{path.inspect}: JUGO_AUDIO_ERROR (#{status})"
-      end
+      check_wav_status(status, :encode, path, audio_frequency)
     end
 
     def self.decode_wav(path, mode:)
@@ -60,9 +55,7 @@ module Jugo
       mode_id = MODES.fetch(mode)
       Fiddle::Pointer.malloc(MAX_DECODES * Record.size, Fiddle::RUBY_FREE) do |records|
         count = jugo_decode_wav(path, mode_id, records, MAX_DECODES)
-        if count == JUGO_AUDIO_ERROR
-          raise IOError, "cannot decode #{path.inspect}: JUGO_AUDIO_ERROR (#{count})"
-        end
+        check_wav_status(count, :decode, path)
 
         Array.new(count) do |index|
           record = Record.new(records + index * Record.size)
@@ -70,6 +63,21 @@ module Jugo
         end
       end
     end
+
+    def self.check_wav_status(status, operation, path, audio_frequency = nil)
+      return unless status.negative?
+
+      case status
+      when JUGO_INVALID
+        reason = audio_frequency ? "invalid audio frequency: #{audio_frequency} Hz" : 'invalid arguments'
+        raise ArgumentError, "#{reason}: JUGO_INVALID (#{status})"
+      when JUGO_AUDIO_ERROR
+        raise IOError, "cannot #{operation} #{path.inspect}: JUGO_AUDIO_ERROR (#{status})"
+      else
+        raise "cannot #{operation} #{path.inspect}: libjugo status #{status}"
+      end
+    end
+    private_class_method :check_wav_status
   end
   private_constant :LibJugo
 end
