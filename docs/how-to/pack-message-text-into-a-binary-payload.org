@@ -1,0 +1,14 @@
+#+title: Pack message text into a binary payload
+
+For either FT4 or FT8, pass the message text to =Jugo::Message.pack= and read the 77-bit payload as a 10-byte binary string:
+
+#+begin_src ruby
+require 'jugo'
+
+message = Jugo::Message.pack('CQ 2E0IHM IO90')
+payload = message.payload
+#+end_src
+
+To check the bytes in hexadecimal, use =payload.unpack1('H*')=. For this CQ, the result is =00000020e7009d0f8488=.
+
+If you accept text from an operator, rescue =Jugo::Message::EncodeError= to handle messages that Jugo cannot pack.
