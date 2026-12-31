@@ -33,6 +33,17 @@ RSpec.describe Jugo::Encoder do
     end
   end
 
+  it 'writes a WAV file directly from a packed payload' do
+    payload = Jugo.pack('CQ 2E0IHM IO90')
+
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'tx.wav')
+      described_class.new.encode(payload, audio_frequency: 1500, path: path)
+
+      expect(Jugo::Decoder.new.decode(path).map { |signal| signal.message.text }).to eq(['CQ 2E0IHM IO90'])
+    end
+  end
+
   it 'writes an FT8 WAV file by default' do
     expect(recorded_messages(described_class.new, Jugo::Decoder.new(mode: :ft8))).to eq([message])
   end
