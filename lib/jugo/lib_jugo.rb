@@ -44,7 +44,7 @@ module Jugo
 
         Array.new(count) do |index|
           record = Record.new(records + index * Record.size)
-          [record.payload.pack('C*'), record.frequency_hz]
+          [record.payload.pack('C*'), record.frequency_hz, record.snr_db]
         end
       end
     end
