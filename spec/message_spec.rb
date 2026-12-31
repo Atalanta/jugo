@@ -18,4 +18,11 @@ RSpec.describe Jugo::Message do
   it 'recovers the CQ from a known binary payload' do
     expect(described_class.new(payload: payload).text).to eq(cq)
   end
+
+  it 'keeps the message when the caller reuses the input buffer' do
+    message = described_class.new(payload: payload)
+    payload.clear
+
+    expect(message.text).to eq(cq)
+  end
 end
