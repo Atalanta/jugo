@@ -42,6 +42,12 @@ RSpec.describe Jugo::Decoder do
       expect(Jugo.unpack(payload)).to eq('G4ABC 2E0IHM -12')
     end
 
+    it 'includes the payload when matching a decode by its fields' do
+      signal => { payload: }
+
+      expect(payload).to eq(Jugo.pack('G4ABC 2E0IHM -12'))
+    end
+
     it 'reports the audio frequency used to generate the signal' do
       simulated_audio_frequency_hz = 800
       libjugo_frequency_tolerance_hz = 3
