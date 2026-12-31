@@ -26,6 +26,11 @@ RSpec.describe Jugo::Message do
     end
   end
 
+  it 'rejects an array of bytes at construction' do
+    expect { described_class.new(payload: payload.bytes) }
+      .to raise_error(ArgumentError, /String/)
+  end
+
   it 'keeps the message when the caller reuses the input buffer' do
     message = described_class.new(payload: payload)
     payload.clear
