@@ -35,6 +35,13 @@ RSpec.describe Jugo::Decoder do
   context 'with the WSJT-X FT4 recording reply_800hz_snr-14.wav' do
     subject(:signal) { described_class.new(mode: :ft4).decode(ENV.fetch('JUGO_FT4_RECORDING')).fetch(0) }
 
+    it 'exposes the received payload for unpacking' do
+      payload = signal.payload
+
+      expect(payload).to be_a(Jugo::Payload)
+      expect(Jugo.unpack(payload)).to eq('G4ABC 2E0IHM -12')
+    end
+
     it 'reports the audio frequency used to generate the signal' do
       simulated_audio_frequency_hz = 800
       libjugo_frequency_tolerance_hz = 3
