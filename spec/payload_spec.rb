@@ -23,6 +23,12 @@ RSpec.describe Jugo::Payload do
     expect(Jugo.unpack(payload)).to eq(cq)
   end
 
+  it 'raises an unpacking error for an unsupported payload' do
+    payload = described_class.new(bytes: "\xff".b * 10)
+
+    expect { Jugo.unpack(payload) }.to raise_error(Jugo::UnpackError)
+  end
+
   it 'groups all eight padding combinations under one hash key' do
     payloads = (0..7).map do |padding|
       bytes = cq_bytes.dup
