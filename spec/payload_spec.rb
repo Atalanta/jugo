@@ -11,6 +11,12 @@ RSpec.describe Jugo::Payload do
     expect(payload.bytes).to eq(cq_bytes)
   end
 
+  it 'identifies rejected text in a packing error' do
+    text = 'THIS TEXT IS FAR TOO LONG FOR FT8'
+
+    expect { Jugo.pack(text) }.to raise_error(Jugo::PackError, /#{Regexp.escape(text)}/)
+  end
+
   it 'unpacks the known payload into CQ text' do
     payload = described_class.new(bytes: cq_bytes)
 
