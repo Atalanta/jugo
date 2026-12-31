@@ -19,6 +19,10 @@ module Jugo
     Payload.new(bytes)
   end
 
+  def self.unpack(payload)
+    Message.new(payload.bytes).text
+  end
+
   class Message < Data.define(:payload)
     class EncodeError < StandardError; end
     class DecodeError < StandardError; end
