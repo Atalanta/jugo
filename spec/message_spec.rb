@@ -19,6 +19,13 @@ RSpec.describe Jugo::Message do
     expect(described_class.new(payload: payload).text).to eq(cq)
   end
 
+  [9, 11].each do |size|
+    it "rejects payloads of #{size} bytes at construction" do
+      expect { described_class.new(payload: "\0" * size) }
+        .to raise_error(ArgumentError, /10-byte/)
+    end
+  end
+
   it 'keeps the message when the caller reuses the input buffer' do
     message = described_class.new(payload: payload)
     payload.clear
