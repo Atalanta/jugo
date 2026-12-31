@@ -20,6 +20,10 @@ RSpec.describe Jugo::Ft8Library do
   end
 
   describe '#unpack' do
+    it 'rejects a short payload before passing it to C' do
+      expect { library.unpack('short') }.to raise_error(ArgumentError, /10 bytes/)
+    end
+
     it 'returns the text for the payload' do
       expect(library.unpack(payload)).to eq(text)
     end
@@ -111,6 +115,10 @@ RSpec.describe Jugo::Ft8Library do
   end
 
   describe '#synthesize_wav' do
+    it 'rejects a short payload before passing it to C' do
+      expect { library.synthesize_wav('short', 1500, path) }.to raise_error(ArgumentError, /10 bytes/)
+    end
+
     let(:directory) { Dir.mktmpdir }
     let(:path) { File.join(directory, 'tx.wav') }
 

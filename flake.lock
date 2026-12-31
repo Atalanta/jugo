@@ -16,6 +16,27 @@
         "type": "github"
       }
     },
+    "libjugo": {
+      "inputs": {
+        "ft8_lib": "ft8_lib",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798698725,
+        "narHash": "sha256-cmBVDwkhHb/Va/k2cc6l/0aJBTd7sSR0uyzUgUldFDI=",
+        "owner": "Atalanta",
+        "repo": "libjugo",
+        "rev": "9eb3f8ce28e1aaee65675eade3f521c51c977a82",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Atalanta",
+        "repo": "libjugo",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798465808,
@@ -34,7 +55,7 @@
     },
     "root": {
       "inputs": {
-        "ft8_lib": "ft8_lib",
+        "libjugo": "libjugo",
         "nixpkgs": "nixpkgs"
       }
     }
