@@ -21,12 +21,12 @@ module Jugo
     end
   end
 
-  Decode = Data.define(:message, :frequency)
+  Decode = Data.define(:message, :audio_frequency)
 
   class Decoder
     def decode(path)
-      LibJugo.decode_wav(path).map do |payload, frequency|
-        Decode.new(message: Message.new(payload), frequency: frequency)
+      LibJugo.decode_wav(path).map do |payload, audio_frequency|
+        Decode.new(message: Message.new(payload), audio_frequency: audio_frequency)
       end
     end
   end
