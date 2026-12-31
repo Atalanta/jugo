@@ -25,6 +25,14 @@ RSpec.describe Jugo::Encoder do
     end
   end
 
+  it 'identifies the output path and libjugo error when writing fails' do
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'missing', 'tx.wav')
+      expect { described_class.new.encode(message, audio_frequency: 1500, path: path) }
+        .to raise_error(IOError, /tx\.wav.*JUGO_AUDIO_ERROR/)
+    end
+  end
+
   it 'writes an FT8 WAV file by default' do
     expect(recorded_messages(described_class.new, Jugo::Decoder.new(mode: :ft8))).to eq([message])
   end
