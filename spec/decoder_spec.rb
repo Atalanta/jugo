@@ -1,8 +1,17 @@
 require 'jugo'
+require 'tmpdir'
 
 RSpec.describe Jugo::Decoder do
   it 'rejects an integer as a recording path' do
     expect { described_class.new.decode(0) }.to raise_error(TypeError)
+  end
+
+  it 'identifies the missing recording and the libjugo error' do
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'missing.wav')
+      expect { described_class.new.decode(path) }
+        .to raise_error(IOError, /missing\.wav.*JUGO_AUDIO_ERROR/)
+    end
   end
 
   it 'returns a message for each decoded FT8 signal' do
