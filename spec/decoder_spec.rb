@@ -1,6 +1,10 @@
 require 'jugo'
 
 RSpec.describe Jugo::Decoder do
+  it 'rejects an integer as a recording path' do
+    expect { described_class.new.decode(0) }.to raise_error(TypeError)
+  end
+
   it 'returns a message for each decoded FT8 signal' do
     decodes = described_class.new.decode(ENV.fetch('JUGO_FT8_RECORDING'))
 
