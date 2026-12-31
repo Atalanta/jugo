@@ -5,6 +5,7 @@ module Jugo
     extend Fiddle::Importer
     PAYLOAD_SIZE = 10
     TEXT_SIZE = 35
+    JUGO_INVALID = -1
     MODES = { ft8: 0, ft4: 1 }.freeze
     MAX_DECODES = 140
     Record = struct([
@@ -45,6 +46,9 @@ module Jugo
       validate_payload(payload)
       path = File.path(path)
       status = jugo_encode_wav(payload, MODES.fetch(mode), audio_frequency, path)
+      if status == JUGO_INVALID
+        raise ArgumentError, "invalid audio frequency: #{audio_frequency} Hz (libjugo #{status})"
+      end
       raise IOError, "cannot encode #{path.inspect}" unless status.zero?
     end
 
