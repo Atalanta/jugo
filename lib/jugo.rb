@@ -25,24 +25,22 @@ module Jugo
   Decode = Data.define(:message, :audio_frequency, :snr)
 
   class Encoder
-    def initialize(mode: :ft8, library: LibJugo)
+    def initialize(mode: :ft8)
       @mode = mode
-      @library = library
     end
 
     def encode(message, audio_frequency:, path:)
-      @library.encode_wav(message.payload, mode: @mode, audio_frequency: audio_frequency, path: path)
+      LibJugo.encode_wav(message.payload, mode: @mode, audio_frequency: audio_frequency, path: path)
     end
   end
 
   class Decoder
-    def initialize(mode: :ft8, library: LibJugo)
+    def initialize(mode: :ft8)
       @mode = mode
-      @library = library
     end
 
     def decode(path)
-      @library.decode_wav(path, mode: @mode).map do |payload, audio_frequency, snr|
+      LibJugo.decode_wav(path, mode: @mode).map do |payload, audio_frequency, snr|
         Decode.new(message: Message.new(payload), audio_frequency: audio_frequency, snr: snr)
       end
     end
