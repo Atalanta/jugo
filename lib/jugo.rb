@@ -37,6 +37,8 @@ module Jugo
     end
 
     def initialize(payload:)
+      raise ArgumentError, 'expected a 10-byte payload' unless payload.bytesize == LibJugo::PAYLOAD_SIZE
+
       super(payload: payload.dup.freeze)
     end
 
