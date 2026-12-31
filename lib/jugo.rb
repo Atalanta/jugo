@@ -2,6 +2,7 @@ require_relative 'jugo/lib_jugo'
 
 module Jugo
   class PackError < StandardError; end
+  class UnpackError < StandardError; end
 
   class Payload < Data.define(:bytes)
     LAST_BYTE_MASK = 0b11111000
@@ -23,12 +24,12 @@ module Jugo
 
   def self.unpack(payload)
     bytes = payload.bytes
-    LibJugo.unpack(bytes) || raise(Message::DecodeError, "cannot unpack #{bytes.unpack1('H*')}")
+    LibJugo.unpack(bytes) || raise(UnpackError, "cannot unpack #{bytes.unpack1('H*')}")
   end
 
   class Message < Data.define(:payload)
     EncodeError = PackError
-    class DecodeError < StandardError; end
+    DecodeError = UnpackError
 
     def self.pack(text)
       new(Jugo.pack(text).bytes)
