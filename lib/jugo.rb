@@ -45,11 +45,7 @@ module Jugo
     end
   end
 
-  Decode = Data.define(:message, :audio_frequency, :snr) do
-    def payload
-      Payload.new(message.payload)
-    end
-  end
+  Decode = Data.define(:payload, :audio_frequency, :snr)
 
   class Encoder
     def initialize(mode: :ft8)
@@ -68,8 +64,8 @@ module Jugo
     end
 
     def decode(path)
-      LibJugo.decode_wav(path, mode: @mode).map do |payload, audio_frequency, snr|
-        Decode.new(message: Message.new(payload), audio_frequency: audio_frequency, snr: snr)
+      LibJugo.decode_wav(path, mode: @mode).map do |bytes, audio_frequency, snr|
+        Decode.new(payload: Payload.new(bytes), audio_frequency: audio_frequency, snr: snr)
       end
     end
   end
