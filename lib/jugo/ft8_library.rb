@@ -7,10 +7,8 @@ module Jugo
     class SynthesisError < StandardError; end
 
     RC_OK = 0
-    MESSAGE_SIZE = 12
     PAYLOAD_SIZE = 10
     TEXT_SIZE = 35
-    OFFSETS_SIZE = 20
     DECODE_SIZE = 24
     FREQUENCY_OFFSET = 12
     MAX_DECODES = 50
@@ -19,25 +17,25 @@ module Jugo
 
     def initialize(path)
       handle = Fiddle.dlopen(path)
-      @encode = bind(handle, 'ftx_message_encode', [POINTER, POINTER, POINTER])
-      @decode = bind(handle, 'ftx_message_decode', [POINTER, POINTER, POINTER, POINTER])
+      @pack = bind(handle, 'jugo_pack', [POINTER, POINTER])
+      @unpack = bind(handle, 'jugo_unpack', [POINTER, POINTER, Fiddle::TYPE_SIZE_T])
       @decode_wav = bind(handle, 'jugo_decode_wav', [POINTER, Fiddle::TYPE_INT, POINTER, Fiddle::TYPE_INT])
       @encode_wav = bind(handle, 'jugo_encode_wav', [POINTER, Fiddle::TYPE_INT, Fiddle::TYPE_FLOAT, POINTER])
     end
 
     def pack(text)
-      message = allocate(MESSAGE_SIZE)
-      code = @encode.call(message, nil, text)
+      payload = allocate(PAYLOAD_SIZE)
+      code = @pack.call(text, payload)
       raise PackError, "cannot pack #{text.inspect} (code #{code})" unless code == RC_OK
 
-      message[0, PAYLOAD_SIZE]
+      payload[0, PAYLOAD_SIZE]
     end
 
     def unpack(payload)
-      message = allocate(MESSAGE_SIZE)
-      message[0, MESSAGE_SIZE] = payload.ljust(MESSAGE_SIZE, "\0")
       text = allocate(TEXT_SIZE)
-      @decode.call(message, nil, text, allocate(OFFSETS_SIZE))
+      code = @unpack.call(checked_payload(payload), text, TEXT_SIZE)
+      raise DecodeError, "cannot unpack payload (code #{code})" unless code == RC_OK
+
       text.to_s
     end
 
@@ -50,11 +48,17 @@ module Jugo
     end
 
     def synthesize_wav(payload, frequency, path, protocol: :ft8)
-      code = @encode_wav.call(payload, protocol_id(protocol), frequency, path)
+      code = @encode_wav.call(checked_payload(payload), protocol_id(protocol), frequency, path)
       raise SynthesisError, "cannot write #{path.inspect}" unless code.zero?
     end
 
     private
+
+    def checked_payload(payload)
+      raise ArgumentError, "payload must contain #{PAYLOAD_SIZE} bytes" unless payload.bytesize == PAYLOAD_SIZE
+
+      payload
+    end
 
     def protocol_id(protocol)
       PROTOCOLS.fetch(protocol) { raise ArgumentError, "protocol must be one of #{PROTOCOLS.keys.join(', ')}, got #{protocol.inspect}" }

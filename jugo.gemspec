@@ -8,6 +8,6 @@ Gem::Specification.new do |spec|
   spec.homepage = 'https://github.com/Atalanta/jugo'
   spec.license = 'BSD-2-Clause'
   spec.required_ruby_version = '>= 3.2'
-  spec.files = Dir['lib/**/*.rb', 'ext/*.{c,h}', 'LICENSE', 'NOTICE']
+  spec.files = Dir['lib/**/*.rb', 'LICENSE']
   spec.add_dependency 'fiddle', '~> 1.1'
 end
