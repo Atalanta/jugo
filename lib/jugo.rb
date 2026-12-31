@@ -1,6 +1,12 @@
 require_relative 'jugo/lib_jugo'
 
 module Jugo
+  Payload = Data.define(:bytes)
+
+  def self.pack(text)
+    Payload.new(Message.pack(text).payload)
+  end
+
   class Message < Data.define(:payload)
     class EncodeError < StandardError; end
     class DecodeError < StandardError; end
