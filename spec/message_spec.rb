@@ -49,4 +49,15 @@ RSpec.describe Jugo::Message do
 
     expect(received).to eq(described_class.encode(cq))
   end
+
+  it 'distinguishes messages with different payloads' do
+    expect(described_class.encode(cq)).not_to eq(described_class.encode('CQ 2E0IHM IO91'))
+  end
+
+  it 'counts repeated messages under the same hash key' do
+    sent = described_class.encode(cq)
+    received = described_class.new(payload: payload)
+
+    expect([sent, received].tally).to eq({ sent => 2 })
+  end
 end
