@@ -27,24 +27,6 @@ module Jugo
     LibJugo.unpack(bytes) || raise(UnpackError, "cannot unpack #{bytes.unpack1('H*')}")
   end
 
-  class Message < Data.define(:payload)
-    EncodeError = PackError
-    DecodeError = UnpackError
-
-    def self.pack(text)
-      new(Jugo.pack(text).bytes)
-    end
-
-    def initialize(payload:)
-      LibJugo.validate_payload(payload)
-      super(payload: payload.b.freeze)
-    end
-
-    def text
-      Jugo.unpack(Payload.new(payload))
-    end
-  end
-
   Decode = Data.define(:payload, :audio_frequency, :snr)
 
   class Encoder
@@ -53,8 +35,7 @@ module Jugo
     end
 
     def encode(payload, audio_frequency:, path:)
-      bytes = payload.is_a?(Message) ? payload.payload : payload.bytes
-      LibJugo.encode_wav(bytes, mode: @mode, audio_frequency: audio_frequency, path: path)
+      LibJugo.encode_wav(payload.bytes, mode: @mode, audio_frequency: audio_frequency, path: path)
     end
   end
 
