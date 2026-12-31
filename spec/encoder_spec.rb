@@ -12,6 +12,11 @@ RSpec.describe Jugo::Encoder do
     end
   end
 
+  it 'rejects an integer as an output path' do
+    expect { described_class.new.encode(message, audio_frequency: 1500, path: 0) }
+      .to raise_error(TypeError)
+  end
+
   it 'writes an FT8 WAV file by default' do
     expect(recorded_messages(described_class.new, Jugo::Decoder.new(mode: :ft8))).to eq([message])
   end
