@@ -25,4 +25,10 @@ RSpec.describe Jugo::Message do
 
     expect(message.text).to eq(cq)
   end
+
+  it 'prevents callers from changing the payload through the message' do
+    message = described_class.encode(cq)
+
+    expect { message.payload.clear }.to raise_error(FrozenError)
+  end
 end
