@@ -1,7 +1,11 @@
 require_relative 'jugo/lib_jugo'
 
 module Jugo
-  Payload = Data.define(:bytes)
+  class Payload < Data.define(:bytes)
+    def initialize(bytes:)
+      super(bytes: bytes.b.freeze)
+    end
+  end
 
   def self.pack(text)
     Payload.new(Message.pack(text).payload)
