@@ -6,4 +6,11 @@ RSpec.describe 'Packing a message' do
 
     expect(message.payload).to eq(['00000020e7009d0f8488'].pack('H*'))
   end
+
+  it 'raises an encoding error that identifies the rejected message' do
+    text = 'THIS TEXT IS FAR TOO LONG FOR FT8'
+
+    expect { Jugo::Message.encode(text) }
+      .to raise_error(Jugo::Message::EncodeError, /#{Regexp.escape(text)}/)
+  end
 end

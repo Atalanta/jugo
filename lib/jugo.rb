@@ -20,6 +20,8 @@ module Jugo
   private_constant :LibJugo
 
   class Message < Data.define(:payload)
+    class EncodeError < StandardError; end
+
     def self.encode(text)
       new(LibJugo.pack(text))
     end
