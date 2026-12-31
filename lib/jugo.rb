@@ -42,7 +42,7 @@ module Jugo
 
     def initialize(payload:)
       LibJugo.validate_payload(payload)
-      super(payload: payload.dup.freeze)
+      super(payload: payload.b.freeze)
     end
 
     def text
