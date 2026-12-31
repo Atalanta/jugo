@@ -24,8 +24,12 @@ module Jugo
   Decode = Data.define(:message, :audio_frequency, :snr)
 
   class Decoder
+    def initialize(library: LibJugo)
+      @library = library
+    end
+
     def decode(path)
-      LibJugo.decode_wav(path).map do |payload, audio_frequency, snr|
+      @library.decode_wav(path).map do |payload, audio_frequency, snr|
         Decode.new(message: Message.new(payload), audio_frequency: audio_frequency, snr: snr)
       end
     end
