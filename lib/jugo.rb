@@ -1,0 +1,2 @@
+module Jugo
+end
