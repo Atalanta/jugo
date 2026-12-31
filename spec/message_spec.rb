@@ -23,6 +23,12 @@ RSpec.describe Jugo::Message do
       .to raise_error(Jugo::Message::EncodeError, /#{Regexp.escape(text)}/)
   end
 
+  it 'raises a decoding error when the payload has no text representation' do
+    message = described_class.new(payload: "\xff".b * 10)
+
+    expect { message.text }.to raise_error(Jugo::Message::DecodeError)
+  end
+
   it 'recovers the CQ from a known binary payload' do
     expect(described_class.new(payload: payload).text).to eq(cq)
   end
