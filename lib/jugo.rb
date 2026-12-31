@@ -1,6 +1,8 @@
 require_relative 'jugo/lib_jugo'
 
 module Jugo
+  class PackError < StandardError; end
+
   class Payload < Data.define(:bytes)
     LAST_BYTE_MASK = 0b11111000
 
@@ -14,7 +16,7 @@ module Jugo
 
   def self.pack(text)
     bytes = LibJugo.pack(text)
-    raise Message::EncodeError, "cannot pack #{text.inspect}" unless bytes
+    raise PackError, "cannot pack #{text.inspect}" unless bytes
 
     Payload.new(bytes)
   end
@@ -25,7 +27,7 @@ module Jugo
   end
 
   class Message < Data.define(:payload)
-    class EncodeError < StandardError; end
+    EncodeError = PackError
     class DecodeError < StandardError; end
 
     def self.pack(text)
