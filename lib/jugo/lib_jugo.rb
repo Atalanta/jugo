@@ -38,8 +38,9 @@ module Jugo
     end
 
     def self.decode_wav(path, mode:)
+      mode_id = MODES.fetch(mode)
       Fiddle::Pointer.malloc(MAX_DECODES * Record.size, Fiddle::RUBY_FREE) do |records|
-        count = jugo_decode_wav(path, MODES.fetch(mode), records, MAX_DECODES)
+        count = jugo_decode_wav(path, mode_id, records, MAX_DECODES)
         raise IOError, "cannot decode #{path.inspect}" if count.negative?
 
         Array.new(count) do |index|
