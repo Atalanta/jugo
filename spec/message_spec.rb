@@ -43,4 +43,10 @@ RSpec.describe Jugo::Message do
 
     expect { message.payload.clear }.to raise_error(FrozenError)
   end
+
+  it 'compares messages by their bytes regardless of the input string encoding' do
+    received = described_class.new(payload: payload.force_encoding('UTF-8'))
+
+    expect(received).to eq(described_class.encode(cq))
+  end
 end
