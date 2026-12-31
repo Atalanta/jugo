@@ -16,7 +16,7 @@ module Jugo
       'float snr_db'
     ])
 
-    dlload ENV.fetch('JUGO_FT8_LIB', 'libjugo.so')
+    dlload ENV.fetch('JUGO_LIB', 'libjugo.so')
     extern 'int jugo_pack(const char *, void *)'
     extern 'int jugo_unpack(const void *, char *, size_t)'
     extern 'int jugo_decode_wav(const char *, int, void *, int)'
