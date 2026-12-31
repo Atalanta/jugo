@@ -50,7 +50,9 @@ module Jugo
       if status == JUGO_INVALID
         raise ArgumentError, "invalid audio frequency: #{audio_frequency} Hz (libjugo #{status})"
       end
-      raise IOError, "cannot encode #{path.inspect}" unless status.zero?
+      if status == JUGO_AUDIO_ERROR
+        raise IOError, "cannot encode #{path.inspect}: JUGO_AUDIO_ERROR (#{status})"
+      end
     end
 
     def self.decode_wav(path, mode:)
