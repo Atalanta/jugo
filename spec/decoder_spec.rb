@@ -12,9 +12,9 @@ RSpec.describe Jugo::Decoder do
     )
   end
 
-  it 'reports the audio frequency of the decoded CQ in hertz' do
+  it 'reports the audio frequency of the lowest received tone in hertz' do
     cq = decodes.find { |decode| decode.message.text == 'CQ TA6CQ KN70' }
 
-    expect(cq.frequency).to be_within(3).of(683)
+    expect(cq.audio_frequency).to be_within(3).of(683)
   end
 end
