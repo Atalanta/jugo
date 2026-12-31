@@ -10,6 +10,15 @@ RSpec.describe 'Packing a message' do
 end
 
 RSpec.describe Jugo::Payload do
+  it 'counts the same 77 bits once regardless of the three padding bits' do
+    payloads = (0..7).map do |padding|
+      bytes = ['00000020e7009d0f84'].pack('H*') << (0x88 | padding)
+      described_class.new(bytes: bytes)
+    end
+
+    expect(payloads.tally).to eq({ Jugo.pack('CQ 2E0IHM IO90') => 8 })
+  end
+
   it 'requires exactly ten bytes of storage' do
     expect { described_class.new(bytes: "\0" * 9) }.to raise_error(ArgumentError, /10-byte/)
   end
