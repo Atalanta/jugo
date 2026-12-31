@@ -1,0 +1,31 @@
+#+title: Set up a development environment and run the tests
+
+Use a checkout of [[https://github.com/Atalanta/jugo][Jugo]] on x86-64 Linux with Nix flakes enabled. Run the commands below from the root of the checkout.
+
+* Run the test suite
+
+#+begin_src sh
+nix develop -c rspec
+#+end_src
+
+To run one specification file, pass its path to RSpec:
+
+#+begin_src sh
+nix develop -c rspec spec/decoder_spec.rb
+#+end_src
+
+* Try changes in Ruby
+
+Enter the development shell with =nix develop=. The shell provides Ruby, RSpec, libjugo and recordings for both modes. Use =ruby -Ilib= to load Jugo from your checkout. For example, to decode the FT8 test recording:
+
+#+begin_src sh
+ruby -Ilib <<'RUBY'
+require 'jugo'
+
+decoder = Jugo::Decoder.new
+signals = decoder.decode(ENV.fetch('JUGO_FT8_RECORDING'))
+signals.each { |signal| puts Jugo.unpack(signal.payload) }
+RUBY
+#+end_src
+
+For the FT4 test recording, use =Jugo::Decoder.new(mode: :ft4)= and =JUGO_FT4_RECORDING=.
