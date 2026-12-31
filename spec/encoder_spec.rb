@@ -44,6 +44,19 @@ RSpec.describe Jugo::Encoder do
     expect(recorded_messages(encoder, decoder)).to eq([message])
   end
 
+  it 'places the lowest FT8 tone at the chosen audio frequency' do
+    transmit_audio_frequency_hz = 1275.5
+    ft8_frequency_bin_hz = 3.125
+
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'tx.wav')
+      described_class.new.encode(message, audio_frequency: transmit_audio_frequency_hz, path: path)
+      signal = Jugo::Decoder.new.decode(path).fetch(0)
+
+      expect(signal.audio_frequency).to be_within(ft8_frequency_bin_hz).of(transmit_audio_frequency_hz)
+    end
+  end
+
   it 'passes the chosen transmit audio frequency to libjugo in hertz' do
     library = class_double('Jugo::LibJugo')
     encoder = described_class.new(library: library)
