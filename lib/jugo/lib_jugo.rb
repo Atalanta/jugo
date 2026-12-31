@@ -18,6 +18,7 @@ module Jugo
     extern 'int jugo_pack(const char *, void *)'
     extern 'int jugo_unpack(const void *, char *, size_t)'
     extern 'int jugo_decode_wav(const char *, int, void *, int)'
+    extern 'int jugo_encode_wav(const void *, int, float, const char *)'
 
     def self.pack(text)
       Fiddle::Pointer.malloc(PAYLOAD_SIZE, Fiddle::RUBY_FREE) do |buffer|
@@ -35,6 +36,12 @@ module Jugo
       Fiddle::Pointer.malloc(TEXT_SIZE, Fiddle::RUBY_FREE) do |buffer|
         buffer.to_s if jugo_unpack(payload, buffer, TEXT_SIZE).zero?
       end
+    end
+
+    def self.encode_wav(payload, mode:, audio_frequency:, path:)
+      validate_payload(payload)
+      status = jugo_encode_wav(payload, MODES.fetch(mode), audio_frequency, path)
+      raise IOError, "cannot encode #{path.inspect}" unless status.zero?
     end
 
     def self.decode_wav(path, mode:)
