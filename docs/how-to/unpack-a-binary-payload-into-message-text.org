@@ -1,0 +1,17 @@
+#+title: Unpack a binary payload into message text
+
+Pass a =Jugo::Payload= to =Jugo.unpack= to get the message text. For a signal decoded from a [[file:decode-a-wav-recording.org][WAV recording]], use =Jugo.unpack(signal.payload)=.
+
+If you have the payload in hexadecimal, convert it to a 10-byte binary string and construct the payload first:
+
+#+begin_src ruby
+require 'jugo'
+
+bytes = ['00000020e7009d0f8488'].pack('H*')
+payload = Jugo::Payload.new(bytes: bytes)
+puts Jugo.unpack(payload)
+#+end_src
+
+For this payload, the script prints =CQ 2E0IHM IO90=.
+
+If =Jugo::Payload.new= raises =ArgumentError=, check that you passed a string of exactly 10 bytes. If Jugo cannot unpack the payload, =Jugo.unpack= raises =Jugo::UnpackError=.
