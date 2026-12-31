@@ -16,9 +16,13 @@ module Jugo
       end
     end
 
-    def self.unpack(payload)
-      raise ArgumentError, 'expected a 10-byte payload' unless payload.is_a?(String) && payload.bytesize == PAYLOAD_SIZE
+    def self.validate_payload(payload)
+      raise ArgumentError, 'expected a String payload' unless payload.is_a?(String)
+      raise ArgumentError, "expected a #{PAYLOAD_SIZE}-byte payload" unless payload.bytesize == PAYLOAD_SIZE
+    end
 
+    def self.unpack(payload)
+      validate_payload(payload)
       Fiddle::Pointer.malloc(TEXT_SIZE, Fiddle::RUBY_FREE) do |buffer|
         buffer.to_s if jugo_unpack(payload, buffer, TEXT_SIZE).zero?
       end
@@ -37,9 +41,7 @@ module Jugo
     end
 
     def initialize(payload:)
-      raise ArgumentError, 'expected a String payload' unless payload.is_a?(String)
-      raise ArgumentError, 'expected a 10-byte payload' unless payload.bytesize == LibJugo::PAYLOAD_SIZE
-
+      LibJugo.validate_payload(payload)
       super(payload: payload.dup.freeze)
     end
 
