@@ -2,9 +2,13 @@ require_relative 'jugo/lib_jugo'
 
 module Jugo
   class Payload < Data.define(:bytes)
+    LAST_BYTE_MASK = 0b11111000
+
     def initialize(bytes:)
       LibJugo.validate_payload(bytes)
-      super(bytes: bytes.b.freeze)
+      binary = bytes.b
+      binary.setbyte(-1, binary.getbyte(-1) & LAST_BYTE_MASK)
+      super(bytes: binary.freeze)
     end
   end
 
