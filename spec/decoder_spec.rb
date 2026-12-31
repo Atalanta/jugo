@@ -1,9 +1,9 @@
 require 'jugo'
 
-RSpec.describe 'Decoding an FT8 recording' do
-  it 'returns a message for each decoded signal' do
-    decodes = Jugo::Decoder.new.decode(ENV.fetch('JUGO_FT8_RECORDING'))
+RSpec.describe Jugo::Decoder do
+  subject(:decodes) { described_class.new.decode(ENV.fetch('JUGO_FT8_RECORDING')) }
 
+  it 'returns a message for each decoded FT8 signal' do
     expect(decodes.map { |decode| decode.message.text }).to contain_exactly(
       'CQ TA6CQ KN70',
       'OH3NIV ZS6S -03',
@@ -13,7 +13,6 @@ RSpec.describe 'Decoding an FT8 recording' do
   end
 
   it 'reports the audio frequency of the decoded CQ in hertz' do
-    decodes = Jugo::Decoder.new.decode(ENV.fetch('JUGO_FT8_RECORDING'))
     cq = decodes.find { |decode| decode.message.text == 'CQ TA6CQ KN70' }
 
     expect(cq.frequency).to be_within(3).of(683)
