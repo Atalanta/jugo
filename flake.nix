@@ -1,11 +1,16 @@
 {
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.libjugo = {
+    url = "github:Atalanta/libjugo";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, libjugo }:
     let pkgs = nixpkgs.legacyPackages.x86_64-linux;
     in {
       devShells.x86_64-linux.default = pkgs.mkShell {
         packages = [ (pkgs.ruby.withPackages (gems: [ gems.rspec ])) ];
+        JUGO_FT8_LIB = "${libjugo.packages.x86_64-linux.default}/lib/libjugo.so";
       };
     };
 }

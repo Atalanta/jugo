@@ -7,4 +7,5 @@ Gem::Specification.new do |spec|
   spec.license = 'BSD-2-Clause'
   spec.required_ruby_version = '>= 3.2'
   spec.files = ['lib/jugo.rb', 'LICENSE']
+  spec.add_dependency 'fiddle', '~> 1.1'
 end
