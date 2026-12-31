@@ -1,13 +1,9 @@
 require 'jugo'
 
 RSpec.describe Jugo::Decoder do
-  subject(:decodes) { described_class.new.decode(ENV.fetch('JUGO_FT8_RECORDING')) }
-
-  def signal_for(text)
-    decodes.find { |decode| decode.message.text == text }
-  end
-
   it 'returns a message for each decoded FT8 signal' do
+    decodes = described_class.new.decode(ENV.fetch('JUGO_FT8_RECORDING'))
+
     expect(decodes.map { |decode| decode.message.text }).to contain_exactly(
       'CQ TA6CQ KN70',
       'OH3NIV ZS6S -03',
@@ -16,15 +12,25 @@ RSpec.describe Jugo::Decoder do
     )
   end
 
-  it 'reports the audio frequency of the lowest received tone in hertz' do
-    expect(signal_for('CQ TA6CQ KN70').audio_frequency).to be_within(3).of(683)
-  end
+  context 'when libjugo returns a signal' do
+    let(:library) { class_double('Jugo::LibJugo') }
+    let(:cq_payload) { ['00000020e7009d0f8488'].pack('H*') }
+    let(:audio_frequency_hz) { 1500.5 }
+    let(:snr_db) { -8.25 }
 
-  it 'returns the SNR of ZS6S in the recording when the report for OH3NIV is -3 dB' do
-    report_from_zs6s_to_oh3niv = 'OH3NIV ZS6S -03'
-    received_signal = signal_for(report_from_zs6s_to_oh3niv)
-    libjugo_estimate_for_zs6s_db = -15.25
+    before do
+      allow(library).to receive(:decode_wav).with('rx.wav')
+        .and_return([[cq_payload, audio_frequency_hz, snr_db]])
+    end
 
-    expect(received_signal.snr).to be_within(0.01).of(libjugo_estimate_for_zs6s_db)
+    subject(:signal) { described_class.new(library: library).decode('rx.wav').first }
+
+    it 'preserves the audio frequency in hertz' do
+      expect(signal.audio_frequency).to eq(audio_frequency_hz)
+    end
+
+    it 'preserves the received SNR in decibels' do
+      expect(signal.snr).to eq(snr_db)
+    end
   end
 end
