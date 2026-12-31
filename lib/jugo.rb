@@ -11,7 +11,7 @@ module Jugo
     def self.pack(text)
       Fiddle::Pointer.malloc(PAYLOAD_SIZE, Fiddle::RUBY_FREE) do |buffer|
         status = jugo_pack(text, buffer)
-        raise ArgumentError, "cannot pack #{text.inspect}" unless status.zero?
+        raise Message::EncodeError, "cannot pack #{text.inspect}" unless status.zero?
 
         buffer[0, PAYLOAD_SIZE]
       end
