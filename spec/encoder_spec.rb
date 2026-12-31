@@ -4,22 +4,23 @@ require 'tmpdir'
 RSpec.describe Jugo::Encoder do
   let(:message) { Jugo::Message.encode('CQ 2E0IHM IO90') }
 
-  it 'writes an FT8 WAV file that decodes to the original message' do
+  def recorded_messages(encoder, decoder)
     Dir.mktmpdir do |directory|
       path = File.join(directory, 'tx.wav')
-      described_class.new.encode(message, audio_frequency: 1500, path: path)
-
-      expect(Jugo::Decoder.new.decode(path).map(&:message)).to eq([message])
+      encoder.encode(message, audio_frequency: 1500, path: path)
+      decoder.decode(path).map(&:message)
     end
   end
 
-  it 'writes an FT4 WAV file when the caller selects FT4' do
-    Dir.mktmpdir do |directory|
-      path = File.join(directory, 'tx.wav')
-      described_class.new(mode: :ft4).encode(message, audio_frequency: 1500, path: path)
+  it 'writes an FT8 WAV file by default' do
+    expect(recorded_messages(described_class.new, Jugo::Decoder.new(mode: :ft8))).to eq([message])
+  end
 
-      expect(Jugo::Decoder.new(mode: :ft4).decode(path).map(&:message)).to eq([message])
-    end
+  it 'writes an FT4 WAV file when the caller selects FT4' do
+    encoder = described_class.new(mode: :ft4)
+    decoder = Jugo::Decoder.new(mode: :ft4)
+
+    expect(recorded_messages(encoder, decoder)).to eq([message])
   end
 
   it 'passes the chosen transmit audio frequency to libjugo in hertz' do
