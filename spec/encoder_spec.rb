@@ -2,7 +2,7 @@ require 'jugo'
 require 'tmpdir'
 
 RSpec.describe Jugo::Encoder do
-  let(:message) { Jugo::Message.encode('CQ 2E0IHM IO90') }
+  let(:message) { Jugo::Message.pack('CQ 2E0IHM IO90') }
 
   def recorded_messages(encoder, decoder)
     Dir.mktmpdir do |directory|

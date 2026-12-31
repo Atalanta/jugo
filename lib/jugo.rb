@@ -5,7 +5,7 @@ module Jugo
     class EncodeError < StandardError; end
     class DecodeError < StandardError; end
 
-    def self.encode(text)
+    def self.pack(text)
       payload = LibJugo.pack(text)
       raise EncodeError, "cannot pack #{text.inspect}" unless payload
 
