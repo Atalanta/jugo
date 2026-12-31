@@ -4,8 +4,8 @@ RSpec.describe Jugo::Message do
   let(:cq) { 'CQ 2E0IHM IO90' }
   let(:payload) { ['00000020e7009d0f8488'].pack('H*') }
 
-  it 'encodes a CQ as a binary FT4 or FT8 payload' do
-    expect(described_class.encode(cq).payload).to eq(payload)
+  it 'packs a CQ into a binary FT4 or FT8 payload' do
+    expect(described_class.pack(cq).payload).to eq(payload)
   end
 
   it 'rejects an integer in place of message text' do
