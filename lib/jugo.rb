@@ -37,7 +37,7 @@ module Jugo
     end
 
     def initialize(payload:)
-      super(payload: payload.dup)
+      super(payload: payload.dup.freeze)
     end
 
     def text
