@@ -6,6 +6,7 @@ module Jugo
     PAYLOAD_SIZE = 10
     TEXT_SIZE = 35
     JUGO_INVALID = -1
+    JUGO_AUDIO_ERROR = -4
     MODES = { ft8: 0, ft4: 1 }.freeze
     MAX_DECODES = 140
     Record = struct([
@@ -57,7 +58,9 @@ module Jugo
       mode_id = MODES.fetch(mode)
       Fiddle::Pointer.malloc(MAX_DECODES * Record.size, Fiddle::RUBY_FREE) do |records|
         count = jugo_decode_wav(path, mode_id, records, MAX_DECODES)
-        raise IOError, "cannot decode #{path.inspect}" if count.negative?
+        if count == JUGO_AUDIO_ERROR
+          raise IOError, "cannot decode #{path.inspect}: JUGO_AUDIO_ERROR (#{count})"
+        end
 
         Array.new(count) do |index|
           record = Record.new(records + index * Record.size)
