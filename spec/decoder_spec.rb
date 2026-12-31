@@ -17,4 +17,10 @@ RSpec.describe Jugo::Decoder do
 
     expect(cq.audio_frequency).to be_within(3).of(683)
   end
+
+  it 'returns the measured SNR of the received signal in decibels' do
+    reply = decodes.find { |decode| decode.message.text == 'OH3NIV ZS6S -03' }
+
+    expect(reply.snr).to be_within(0.01).of(-15.25)
+  end
 end
