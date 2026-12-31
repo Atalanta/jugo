@@ -8,13 +8,12 @@ RSpec.describe 'The Jugo gem' do
       build, status = Open3.capture2e('gem', 'build', 'jugo.gemspec', '--output', package)
       expect(status).to be_success, build
 
-      install, status = Open3.capture2e('gem', 'install', '--local', '--no-document',
-                                       '--install-dir', directory, package)
+      environment = { 'GEM_HOME' => directory, 'RUBYLIB' => nil }
+      install, status = Open3.capture2e(environment, 'gem', 'install', '--local', '--no-document', package)
       expect(status).to be_success, install
 
       output, status = Open3.capture2e(
-        { 'GEM_HOME' => directory, 'RUBYLIB' => nil },
-        RbConfig.ruby, '-rjugo', '-e', 'puts Gem.loaded_specs.fetch("jugo").version == Jugo::VERSION',
+        environment, RbConfig.ruby, '-rjugo', '-e', 'puts Gem.loaded_specs.fetch("jugo").version == Jugo::VERSION',
         chdir: directory
       )
       expect(status).to be_success, output
