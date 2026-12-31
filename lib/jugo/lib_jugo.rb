@@ -21,6 +21,8 @@ module Jugo
     extern 'int jugo_encode_wav(const void *, int, float, const char *)'
 
     def self.pack(text)
+      raise TypeError, 'expected a String message' unless text.is_a?(String)
+
       Fiddle::Pointer.malloc(PAYLOAD_SIZE, Fiddle::RUBY_FREE) do |buffer|
         buffer[0, PAYLOAD_SIZE] if jugo_pack(text, buffer).zero?
       end
