@@ -1,1 +1,8 @@
 require 'jugo/version'
+require 'jugo/message'
+
+module Jugo
+  def self.library
+    @library ||= Ft8Library.new(ENV.fetch('JUGO_FT8_LIB'))
+  end
+end
