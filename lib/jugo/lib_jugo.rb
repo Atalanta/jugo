@@ -48,6 +48,7 @@ module Jugo
     end
 
     def self.decode_wav(path, mode:)
+      path = File.path(path)
       mode_id = MODES.fetch(mode)
       Fiddle::Pointer.malloc(MAX_DECODES * Record.size, Fiddle::RUBY_FREE) do |records|
         count = jugo_decode_wav(path, mode_id, records, MAX_DECODES)
