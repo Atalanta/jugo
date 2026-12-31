@@ -17,7 +17,8 @@ decoder = Jugo::Decoder.new(mode: :ft8)
 signals = decoder.decode(ARGV.fetch(0))
 
 signals.each do |signal|
-  puts "#{signal.audio_frequency.round} Hz, #{signal.snr.round} dB, #{signal.message.text}"
+  text = Jugo.unpack(signal.payload)
+  puts "#{signal.audio_frequency.round} Hz, #{signal.snr.round} dB, #{text}"
 end
 #+end_src
 

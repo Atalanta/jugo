@@ -11,9 +11,9 @@ Set =audio_frequency= to the frequency of the lowest audio tone in hertz. For ex
 #+begin_src ruby
 require 'jugo'
 
-message = Jugo::Message.pack('CQ 2E0IHM IO90')
+payload = Jugo.pack('CQ 2E0IHM IO90')
 encoder = Jugo::Encoder.new(mode: :ft8)
-encoder.encode(message, audio_frequency: 1500, path: ARGV.fetch(0))
+encoder.encode(payload, audio_frequency: 1500, path: ARGV.fetch(0))
 #+end_src
 
 * Write the file

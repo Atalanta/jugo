@@ -23,7 +23,7 @@ Choose one of the following methods.
 Add this line to your application's =Gemfile=:
 
 #+begin_src ruby
-gem 'jugo', '~> 0.1.0'
+gem 'jugo', '~> 0.2.0'
 #+end_src
 
 From your application directory, install the bundle:
@@ -37,7 +37,7 @@ bundle install --prefer-local
 Install Jugo for your user account:
 
 #+begin_src sh
-gem install --user-install jugo
+gem install --user-install jugo --version '~> 0.2.0'
 #+end_src
 
 * Check the installation
@@ -47,8 +47,8 @@ Save this script as =check_jugo.rb= in your application directory:
 #+begin_src ruby
 require 'jugo'
 
-message = Jugo::Message.pack('CQ 2E0IHM IO90')
-puts message.text
+payload = Jugo.pack('CQ 2E0IHM IO90')
+puts Jugo.unpack(payload)
 #+end_src
 
 Run =bundle exec ruby check_jugo.rb= if you use Bundler, or =ruby check_jugo.rb= if you installed the gem directly. You should see:
