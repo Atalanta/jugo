@@ -1,6 +1,7 @@
 require 'jugo/version'
 require 'jugo/message'
 require 'jugo/decoder'
+require 'jugo/encoder'
 
 module Jugo
   def self.library
