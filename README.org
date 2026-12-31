@@ -1,6 +1,11 @@
 #+title: Jugo
 
-Jugo is a Ruby library for the FT4 and FT8 digital modes used in amateur radio. You can use Jugo in a Ruby application to pack and unpack messages, generate WAV files for transmission and decode signals from recordings. Each decode includes the message, the audio frequency of the lowest tone in hertz and the estimated signal-to-noise ratio in decibels.
+Jugo is a Ruby library for the FT4 and FT8 digital modes used in amateur radio. The gem exposes four capabilities to Ruby applications:
+
+- Pack message text into a binary payload.
+- Recover message text from a binary payload.
+- Generate a WAV file for transmission.
+- Decode signals from a WAV recording.
 
 * Tutorials
 
@@ -9,6 +14,7 @@ Jugo is a Ruby library for the FT4 and FT8 digital modes used in amateur radio. 
 * How-to guides
 
 - [[file:docs/how-to/add-jugo-to-a-ruby-application.org][Add Jugo to a Ruby application]]
+- [[file:docs/how-to/decode-a-wav-recording.org][Decode a WAV recording]]
 
 * Explanation
 

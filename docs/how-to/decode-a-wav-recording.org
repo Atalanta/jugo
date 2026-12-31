@@ -1,0 +1,32 @@
+#+title: Decode a WAV recording
+
+To list the messages in an FT8 or FT4 recording, first [[file:add-jugo-to-a-ruby-application.org][add Jugo to your Ruby application]].
+
+* Prepare the recording
+
+Use a mono WAV file with 16-bit PCM samples at 12,000 samples per second. If you recorded several slots, split the recording at the slot boundaries. Allow up to 15 seconds per file for FT8 or 7.5 seconds for FT4.
+
+* List the messages
+
+Save the following code as =decode.rb=. For an FT4 recording, change =:ft8= to =:ft4=.
+
+#+begin_src ruby
+require 'jugo'
+
+decoder = Jugo::Decoder.new(mode: :ft8)
+signals = decoder.decode(ARGV.fetch(0))
+
+signals.each do |signal|
+  puts "#{signal.audio_frequency.round} Hz, #{signal.snr.round} dB, #{signal.message.text}"
+end
+#+end_src
+
+Pass the recording's path to the script. For example, run =ruby decode.rb recording.wav= or, with Bundler, =bundle exec ruby decode.rb recording.wav=.
+
+Read one line per distinct message. Each line gives the audio frequency of the lowest received tone in whole hertz, the estimated signal-to-noise ratio in whole decibels and the message text.
+
+* Troubleshoot a recording
+
+If you get an empty list, check that you selected the mode used in the recording.
+
+If you get an =IOError=, check that you can read the file and that its format and duration match the selected mode. If you exported the recording from an audio editor, check that the audio data starts immediately after the 44-byte WAV header.
