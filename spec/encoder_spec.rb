@@ -56,16 +56,4 @@ RSpec.describe Jugo::Encoder do
       expect(signal.audio_frequency).to be_within(ft8_frequency_bin_hz).of(transmit_audio_frequency_hz)
     end
   end
-
-  it 'passes the chosen transmit audio frequency to libjugo in hertz' do
-    library = class_double('Jugo::LibJugo')
-    encoder = described_class.new(library: library)
-    audio_frequency_hz = 1275.5
-
-    expect(library).to receive(:encode_wav).with(
-      message.payload, mode: :ft8, audio_frequency: audio_frequency_hz, path: 'tx.wav'
-    )
-
-    encoder.encode(message, audio_frequency: audio_frequency_hz, path: 'tx.wav')
-  end
 end

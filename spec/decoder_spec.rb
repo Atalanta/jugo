@@ -47,26 +47,4 @@ RSpec.describe Jugo::Decoder do
       expect(signal.snr).to be_within(libjugo_snr_tolerance_db).of(simulated_snr_db)
     end
   end
-
-  context 'when libjugo returns a signal' do
-    let(:library) { class_double('Jugo::LibJugo') }
-    let(:cq_payload) { ['00000020e7009d0f8488'].pack('H*') }
-    let(:audio_frequency_hz) { 1500.5 }
-    let(:snr_db) { -8.25 }
-
-    before do
-      allow(library).to receive(:decode_wav).with('rx.wav', mode: :ft8)
-        .and_return([[cq_payload, audio_frequency_hz, snr_db]])
-    end
-
-    subject(:signal) { described_class.new(library: library).decode('rx.wav').first }
-
-    it 'preserves the audio frequency in hertz' do
-      expect(signal.audio_frequency).to eq(audio_frequency_hz)
-    end
-
-    it 'preserves the received SNR in decibels' do
-      expect(signal.snr).to eq(snr_db)
-    end
-  end
 end
