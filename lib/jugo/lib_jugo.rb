@@ -43,6 +43,7 @@ module Jugo
 
     def self.encode_wav(payload, mode:, audio_frequency:, path:)
       validate_payload(payload)
+      path = File.path(path)
       status = jugo_encode_wav(payload, MODES.fetch(mode), audio_frequency, path)
       raise IOError, "cannot encode #{path.inspect}" unless status.zero?
     end
