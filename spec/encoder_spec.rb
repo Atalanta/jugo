@@ -17,6 +17,14 @@ RSpec.describe Jugo::Encoder do
       .to raise_error(TypeError)
   end
 
+  it 'identifies an audio frequency above the 6 kHz Nyquist limit' do
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, 'tx.wav')
+      expect { described_class.new.encode(message, audio_frequency: 7000, path: path) }
+        .to raise_error(ArgumentError, /7000 Hz/)
+    end
+  end
+
   it 'writes an FT8 WAV file by default' do
     expect(recorded_messages(described_class.new, Jugo::Decoder.new(mode: :ft8))).to eq([message])
   end
