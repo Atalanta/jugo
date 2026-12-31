@@ -36,6 +36,10 @@ module Jugo
       new(payload)
     end
 
+    def initialize(payload:)
+      super(payload: payload.dup)
+    end
+
     def text
       LibJugo.unpack(payload)
     end
