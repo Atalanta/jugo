@@ -11,4 +11,11 @@ RSpec.describe 'Decoding an FT8 recording' do
       'CQ DX R6WA LN32'
     )
   end
+
+  it 'reports the audio frequency of the decoded CQ in hertz' do
+    decodes = Jugo::Decoder.new.decode(ENV.fetch('JUGO_FT8_RECORDING'))
+    cq = decodes.find { |decode| decode.message.text == 'CQ TA6CQ KN70' }
+
+    expect(cq.frequency).to be_within(3).of(683)
+  end
 end
