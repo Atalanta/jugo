@@ -3,6 +3,7 @@ require_relative 'jugo/lib_jugo'
 module Jugo
   class Payload < Data.define(:bytes)
     def initialize(bytes:)
+      LibJugo.validate_payload(bytes)
       super(bytes: bytes.b.freeze)
     end
   end
